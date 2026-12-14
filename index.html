@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Virtual: Faktor-Faktor yang Mempengaruhi Kerja Enzim Katalase</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & PALET BIRU - KUNING HANGAT DENGAN AKSEN BATIK TIPIS
+       Seluruh gaya ditulis murni tanpa library eksternal agar 100% offline.
+       ===================================================================== */
+    :root {
+      --blue-950: #0b2545;
+      --blue-900: #103766;
+      --blue-800: #164b8a;
+      --blue-700: #1e62b0;
+      --blue-600: #2979d1;
+      --blue-100: #e8f2fc;
+      --blue-50: #f4f9ff;
+
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-400: #fbbf24;
+      --amber-200: #fde68a;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(11, 37, 69, 0.08);
+      --shadow-md: 0 10px 28px rgba(11, 37, 69, 0.12);
+      --shadow-lg: 0 20px 44px rgba(11, 37, 69, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--slate-900);
+      background-color: var(--blue-50);
+      /* Ornamen motif batik kawung Nusantara tipis pada latar halaman */
+      background-image:
+        radial-gradient(circle at 24px 24px, rgba(22, 75, 138, 0.045) 0 10px, transparent 11px),
+        radial-gradient(circle at 0 0, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px),
+        radial-gradient(circle at 48px 0, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px),
+        radial-gradient(circle at 0 48px, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px),
+        radial-gradient(circle at 48px 48px, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px);
+      background-size: 48px 48px;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* Bingkai panggung rasio 16:9 untuk desktop/proyektor, tetap fleksibel di HP */
+    .stage-16x9 {
+      width: min(100%, 1440px, calc((100vh - 24px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background-color: var(--blue-50);
+      background-image:
+        radial-gradient(circle at 24px 24px, rgba(22, 75, 138, 0.045) 0 10px, transparent 11px),
+        radial-gradient(circle at 0 0, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px),
+        radial-gradient(circle at 48px 48px, rgba(245, 158, 11, 0.055) 0 9px, transparent 10px);
+      background-size: 48px 48px;
+      border-radius: 22px;
+      border: 3px solid rgba(22, 75, 138, 0.2);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      body {
+        padding: 0;
+        display: block;
+      }
+      .stage-16x9 {
+        width: 100%;
+        aspect-ratio: auto;
+        min-height: 100vh;
+        border-radius: 0;
+        border: none;
+        overflow: visible;
+      }
+    }
+
+    /* Mode Proyeksi Kelas: memaksimalkan layar 16:9 dan memperbesar keterbacaan proyektor */
+    body.projection-mode {
+      padding: 0;
+      background: #06172d;
+    }
+
+    body.projection-mode .stage-16x9 {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    body.projection-mode .brand h1 {
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    }
+
+    body.projection-mode .nav-btn,
+    body.projection-mode .pill-stat,
+    body.projection-mode .sound-toggle {
+      font-size: 0.9rem;
+    }
+
+    body.projection-mode .card {
+      padding: 20px;
+    }
+
+    body.projection-mode #labSvg {
+      max-width: 540px;
+    }
+
+    /* ======================== HEADER & BATIK ======================== */
+    .app-header {
+      position: relative;
+      flex-shrink: 0;
+      z-index: 40;
+      background: linear-gradient(125deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-700) 100%);
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      border-bottom: 4px solid var(--amber-400);
+      overflow: hidden;
+    }
+
+    /* Pita motif batik geometris tipis di latar header */
+    .header-batik-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      pointer-events: none;
+      background-image:
+        linear-gradient(45deg, var(--amber-300, #fcd34d) 12%, transparent 12.5%, transparent 87%, var(--amber-300, #fcd34d) 87.5%, var(--amber-300, #fcd34d)),
+        linear-gradient(135deg, var(--amber-300, #fcd34d) 12%, transparent 12.5%, transparent 87%, var(--amber-300, #fcd34d) 87.5%, var(--amber-300, #fcd34d)),
+        linear-gradient(45deg, var(--amber-300, #fcd34d) 12%, transparent 12.5%, transparent 87%, var(--amber-300, #fcd34d) 87.5%, var(--amber-300, #fcd34d)),
+        linear-gradient(135deg, var(--amber-300, #fcd34d) 12%, transparent 12.5%, transparent 87%, var(--amber-300, #fcd34d) 87.5%, var(--amber-300, #fcd34d));
+      background-size: 28px 48px;
+      background-position: 0 0, 0 0, 14px 24px, 14px 24px;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--amber-100);
+    }
+
+    /* 3 Tombol Navigasi Utama yang selalu mudah diakses */
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+      color: var(--blue-950);
+      border-color: var(--amber-200);
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.42);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pill-stat {
+      background: rgba(11, 37, 69, 0.55);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      color: var(--amber-100);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    /* Animasi bergerak halus pada pil Skor LKS dan Lencana Ketuntasan */
+    @keyframes badgeFloat {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      25% {
+        transform: translateY(-3px) rotate(-1.5deg);
+      }
+      75% {
+        transform: translateY(2px) rotate(1.5deg);
+      }
+    }
+
+    @keyframes badgeShine {
+      0% {
+        background-position: -140% 0;
+      }
+      100% {
+        background-position: 220% 0;
+      }
+    }
+
+    @keyframes badgePop {
+      0% {
+        transform: scale(1);
+      }
+      40% {
+        transform: scale(1.18) rotate(-3deg);
+      }
+      70% {
+        transform: scale(0.96) rotate(2deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    #scorePill,
+    #summaryBadge {
+      position: relative;
+      overflow: hidden;
+      animation: badgeFloat 2.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    #summaryBadge {
+      background-image: linear-gradient(
+        115deg,
+        #fef3c7 0%,
+        #fef3c7 38%,
+        #ffffff 50%,
+        #fde68a 62%,
+        #fef3c7 100%
+      );
+      background-size: 220% 100%;
+      animation: badgeFloat 2.8s ease-in-out infinite, badgeShine 3.2s linear infinite;
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.35);
+    }
+
+    .badge-pop {
+      animation: badgePop 0.55s ease !important;
+    }
+
+    .sound-toggle {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ======================== CONTAINER & CARDS ======================== */
+    .container {
+      width: 100%;
+      max-width: 1380px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      margin: 0 auto;
+      padding: 12px 16px 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(22, 75, 138, 0.12);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--blue-100);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-blue { background: var(--blue-100); color: var(--blue-800); }
+    .badge-amber { background: var(--amber-100); color: #92400e; }
+    .badge-teal { background: var(--teal-100); color: #115e59; }
+    .badge-rose { background: var(--rose-100); color: #9f1239; }
+
+    /* ======================== BUTTONS ======================== */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-800));
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(22, 75, 138, 0.28);
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+      color: var(--blue-950);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-amber:hover { filter: brightness(1.04); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--blue-800);
+      border: 2px solid var(--blue-200, #bfdbfe);
+    }
+
+    .btn-outline:hover { background: var(--blue-50); }
+
+    .btn-danger {
+      background: var(--rose-100);
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ======================== VIEW SWITCHING ======================== */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ======================== LAB SIMULATION LAYOUT ======================== */
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .scenario-chip {
+      flex: 1 1 160px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--slate-200);
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .scenario-chip:hover {
+      border-color: var(--blue-600);
+      background: var(--blue-50);
+    }
+
+    .scenario-chip.active {
+      border-color: var(--blue-700);
+      background: linear-gradient(135deg, var(--blue-100), var(--amber-50));
+      box-shadow: 0 4px 12px rgba(22, 75, 138, 0.14);
+    }
+
+    .scenario-chip.done {
+      border-color: var(--teal-600);
+    }
+
+    .scenario-chip .chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--blue-900);
+    }
+
+    .scenario-chip .chip-sub {
+      font-size: 0.74rem;
+      color: var(--slate-700);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(260px, 310px);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .lab-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .lab-bench-card {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Alat & Bahan (mendukung klik & drag-and-drop) */
+    .tool-group {
+      margin-bottom: 14px;
+    }
+
+    .tool-group-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tool-row.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tool-item {
+      border: 2px solid var(--slate-200);
+      background: var(--blue-50);
+      border-radius: var(--radius-md);
+      padding: 9px 8px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue-950);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      user-select: none;
+    }
+
+    .tool-item:hover {
+      border-color: var(--blue-600);
+      background: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .tool-item.selected {
+      border-color: var(--amber-500);
+      background: var(--amber-100);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.28);
+    }
+
+    .tool-item small {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--slate-500);
+    }
+
+    /* Meja Praktikum SVG */
+    .bench-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #e7f2fe 0%, #f5f9ff 62%, #d9c3a3 62.5%, #b99970 100%);
+      border: 2px solid rgba(22, 75, 138, 0.18);
+      padding: 10px 12px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .bench-stage.drag-over {
+      border-color: var(--amber-500);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.38);
+    }
+
+    .bench-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-box {
+      background: var(--blue-950);
+      color: var(--amber-300, #fcd34d);
+      font-variant-numeric: tabular-nums;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #labSvg {
+      width: 100%;
+      max-width: 470px;
+      height: auto;
+      display: block;
+    }
+
+    .bench-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Animasi tetesan pipet */
+    @keyframes dropFall {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      85% { transform: translateY(108px) scale(1); opacity: 1; }
+      100% { transform: translateY(118px) scale(1.4, 0.4); opacity: 0; }
+    }
+
+    .drop-anim {
+      animation: dropFall 0.65s ease-in forwards;
+    }
+
+    /* Meteran Skala Gelembung & Bara Api */
+    .meter-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scale-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .scale-seg {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      transition: background 0.25s ease;
+    }
+
+    .scale-seg.lit {
+      background: linear-gradient(90deg, var(--blue-600), var(--teal-600));
+    }
+
+    .state-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 0.84rem;
+    }
+
+    .state-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--slate-100);
+      border-radius: var(--radius-sm);
+    }
+
+    .reaction-banner {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-left: 4px solid var(--amber-500);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--slate-700);
+      margin-top: 10px;
+    }
+
+    /* ======================== LKS SECTION ======================== */
+    .lks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue-900);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--slate-300);
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--slate-900);
+      background: var(--white);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(41, 121, 209, 0.16);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      margin: 12px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 680px;
+    }
+
+    th {
+      background: var(--blue-900);
+      color: var(--white);
+      text-align: left;
+      padding: 10px 11px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 9px 11px;
+      border-top: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fbff;
+    }
+
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--teal-100); border: 1px solid #5eead4; color: #134e4a; }
+    .feedback-box.warn { background: var(--amber-100); border: 1px solid var(--amber-400); color: #78350f; }
+
+    /* ======================== MODALS ======================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(11, 37, 69, 0.58);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border-top: 5px solid var(--amber-400);
+      padding: 20px;
+    }
+
+    .eq-box {
+      background: linear-gradient(135deg, var(--blue-950), var(--blue-800));
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 10px 0 16px;
+      border: 2px solid var(--amber-400);
+    }
+
+    .mol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .mol-card {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .mol-card h4 {
+      font-size: 0.88rem;
+      color: var(--blue-900);
+      margin-bottom: 6px;
+    }
+
+    .mol-card p {
+      font-size: 0.78rem;
+      color: var(--slate-700);
+      margin-top: 6px;
+    }
+
+    /* Panggung animasi reaksi molekuler interaktif */
+    .mol-stage-wrap {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mol-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mol-mode-btn {
+      appearance: none;
+      border: 1.5px solid #93c5fd;
+      background: var(--white);
+      color: var(--blue-900);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mol-mode-btn.active {
+      background: var(--blue-800);
+      color: var(--white);
+      border-color: var(--blue-900);
+    }
+
+    #molAnimSvg {
+      width: 100%;
+      max-width: 660px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      border: 1px solid #bfdbfe;
+    }
+
+    .mol-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mol-phase-pill {
+      background: var(--blue-950);
+      color: var(--amber-200);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .mol-sci-box {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-left: 4px solid var(--blue-700);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--slate-700);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Ringkasan Akhir */
+    .summary-hero {
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 4px solid var(--amber-400);
+    }
+
+    /* Toast notifikasi non-blocking (pengganti alert) */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 95;
+      background: var(--blue-950);
+      color: var(--white);
+      border-left: 4px solid var(--amber-400);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 340px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer identitas pembuat */
+    .app-footer {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      color: var(--blue-900);
+      background: linear-gradient(180deg, rgba(232, 242, 252, 0.72), rgba(254, 243, 199, 0.8));
+      border-top: 2px solid var(--amber-200);
+    }
+
+    .app-footer strong {
+      color: var(--blue-950);
+    }
+
+    /* Aturan cetak laporan LKS */
+    @media print {
+      .app-header, .scenario-bar, .bench-actions, .no-print, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .stage-16x9 {
+        width: 100% !important;
+        aspect-ratio: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+      }
+      #view-lks {
+        display: block !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-16x9">
+  <!-- ======================== HEADER UTAMA ======================== -->
+  <header class="app-header">
+    <div class="header-batik-overlay" aria-hidden="true"></div>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M10 4h8M11.5 4v6.2L6.2 20.4A2.5 2.5 0 0 0 8.4 24h11.2a2.5 2.5 0 0 0 2.2-3.6l-5.3-10.2V4" stroke="#0b2545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="18" r="1.6" fill="#0b2545"/>
+            <circle cx="16.2" cy="15.8" r="1.2" fill="#0b2545"/>
+            <circle cx="15.5" cy="20.2" r="1.4" fill="#0b2545"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Lab Virtual: Enzim Katalase ( Biologi Fase F )</h1>
+          <p>Faktor-Faktor yang Mempengaruhi Kerja Enzim Katalase</p>
+        </div>
+      </div>
+
+      <!-- 3 Tombol Navigasi Utama -->
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn" id="btnNavAturan" data-open-modal="modalAturan">
+          <span>📘</span> Aturan Main
+        </button>
+        <button type="button" class="nav-btn" id="btnNavLks" data-tab="lks">
+          <span>📝</span> LKS
+        </button>
+        <button type="button" class="nav-btn active" id="btnNavSim" data-tab="sim">
+          <span>🧪</span> Praktik / Simulasi
+        </button>
+      </nav>
+
+      <div class="status-strip">
+        <span class="pill-stat" id="progressPill">Uji Selesai: 0/5</span>
+        <span class="pill-stat" id="scorePill">Skor LKS: 0</span>
+        <button type="button" class="sound-toggle" id="btnProjector" title="Tampilkan mode proyeksi 16:9 layar penuh">📽 Proyeksi</button>
+        <button type="button" class="sound-toggle" id="btnSound" title="Nyalakan atau matikan efek suara">🔊 Suara: ON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =================================================================
+         TAB 1: PRAKTIK / SIMULASI INTERAKTIF
+         ================================================================= -->
+    <section id="view-sim" class="view-section active" aria-label="Meja Praktikum Virtual">
+      <!-- Bar Pilih Skenario Uji 1 - 5 + Mode Bebas -->
+      <div class="scenario-bar" id="scenarioBar"></div>
+
+      <div class="lab-grid">
+        <!-- KOLOM KIRI: ALAT & BAHAN (KLIK ATAU DRAG & DROP) -->
+        <aside class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧰 Alat &amp; Bahan</h2>
+            <span class="badge badge-blue">Klik / Seret ke Tabung</span>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">
+              <span>1. Sampel Jaringan</span>
+              <span>Volume setara</span>
+            </div>
+            <div class="tool-row">
+              <div class="tool-item" draggable="true" data-tool="sample" data-value="hati" id="tool-sample-hati" role="button" tabindex="0">
+                <svg width="38" height="30" viewBox="0 0 38 30">
+                  <path d="M8 22C3 17 5 8 13 6c7-2 15 1 19 6 3 4 1 11-5 13-6 2-14 1-19-3z" fill="#8b2635" stroke="#59121d" stroke-width="1.8"/>
+                  <ellipse cx="16" cy="13" rx="4" ry="2" fill="#b44354" opacity="0.55"/>
+                </svg>
+                <span>Hati Ayam</span>
+                <small>Ekstrak jaringan hewan</small>
+              </div>
+              <div class="tool-item" draggable="true" data-tool="sample" data-value="sawi" id="tool-sample-sawi" role="button" tabindex="0">
+                <svg width="38" height="30" viewBox="0 0 38 30">
+                  <path d="M19 26C10 24 6 15 10 7c3-5 15-5 18 0 4 8 0 17-9 19z" fill="#2e9e5b" stroke="#1b6b3b" stroke-width="1.8"/>
+                  <path d="M19 6v19M19 12l-5-3M19 16l6-3M19 19l-5-2" stroke="#d8f3dc" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>Sawi</span>
+                <small>Ekstrak daun hijau</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">
+              <span>2. Pengatur pH</span>
+              <span>Kondisi larutan</span>
+            </div>
+            <div class="tool-row three">
+              <div class="tool-item" draggable="true" data-tool="ph" data-value="netral" id="tool-ph-netral" role="button" tabindex="0">
+                <svg width="26" height="28" viewBox="0 0 26 28">
+                  <path d="M13 3C9 9 6 13.5 6 17.5a7 7 0 0 0 14 0C20 13.5 17 9 13 3z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6"/>
+                </svg>
+                <span>Netral</span>
+                <small>Tanpa asam/basa</small>
+              </div>
+              <div class="tool-item" draggable="true" data-tool="ph" data-value="hcl" id="tool-ph-hcl" role="button" tabindex="0">
+                <svg width="26" height="28" viewBox="0 0 26 28">
+                  <rect x="7" y="9" width="12" height="15" rx="3" fill="#fda4af" stroke="#be123c" stroke-width="1.6"/>
+                  <rect x="10" y="4" width="6" height="5" rx="1.5" fill="#be123c"/>
+                </svg>
+                <span>HCl</span>
+                <small>Asam</small>
+              </div>
+              <div class="tool-item" draggable="true" data-tool="ph" data-value="koh" id="tool-ph-koh" role="button" tabindex="0">
+                <svg width="26" height="28" viewBox="0 0 26 28">
+                  <rect x="7" y="9" width="12" height="15" rx="3" fill="#c4b5fd" stroke="#5b21b6" stroke-width="1.6"/>
+                  <rect x="10" y="4" width="6" height="5" rx="1.5" fill="#5b21b6"/>
+                </svg>
+                <span>KOH</span>
+                <small>Basa</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">
+              <span>3. Pengatur Suhu</span>
+              <span>Penangas air</span>
+            </div>
+            <div class="tool-row">
+              <div class="tool-item" draggable="true" data-tool="temp" data-value="30" id="tool-temp-30" role="button" tabindex="0">
+                <svg width="28" height="28" viewBox="0 0 28 28">
+                  <rect x="11" y="4" width="6" height="14" rx="3" fill="#e2e8f0" stroke="#1e62b0" stroke-width="1.6"/>
+                  <circle cx="14" cy="21" r="4.5" fill="#2979d1"/>
+                  <rect x="12.7" y="12" width="2.6" height="7" fill="#2979d1"/>
+                </svg>
+                <span>Suhu 30 °C</span>
+                <small>Hangat normal</small>
+              </div>
+              <div class="tool-item" draggable="true" data-tool="temp" data-value="45" id="tool-temp-45" role="button" tabindex="0">
+                <svg width="28" height="28" viewBox="0 0 28 28">
+                  <rect x="11" y="4" width="6" height="14" rx="3" fill="#fee2e2" stroke="#e11d48" stroke-width="1.6"/>
+                  <circle cx="14" cy="21" r="4.5" fill="#e11d48"/>
+                  <rect x="12.7" y="7" width="2.6" height="12" fill="#e11d48"/>
+                </svg>
+                <span>Suhu 45 °C</span>
+                <small>Lebih panas</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-group" style="margin-bottom:0;">
+            <div class="tool-group-label">
+              <span>4. Substrat &amp; Uji Gas O₂</span>
+              <span>Langkah inti</span>
+            </div>
+            <div class="tool-row">
+              <div class="tool-item" draggable="true" data-tool="h2o2" data-value="add" id="tool-h2o2" role="button" tabindex="0" style="background:#fef3c7; border-color:#fbbf24;">
+                <svg width="34" height="28" viewBox="0 0 34 28">
+                  <path d="M24 4l6 6-13 13-5 1 1-5L24 4z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+                  <circle cx="8" cy="24" r="2.6" fill="#0284c7"/>
+                </svg>
+                <span>Teteskan H₂O₂</span>
+                <small>Pakai pipet tetes</small>
+              </div>
+              <div class="tool-item" draggable="true" data-tool="ember" data-value="test" id="tool-ember" role="button" tabindex="0" style="background:#fff7ed; border-color:#fdba74;">
+                <svg width="34" height="28" viewBox="0 0 34 28">
+                  <line x1="6" y1="22" x2="24" y2="9" stroke="#7c2d12" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="25.5" cy="8" r="3.6" fill="#f97316"/>
+                  <circle cx="25.5" cy="8" r="1.8" fill="#fef08a"/>
+                </svg>
+                <span>Uji Bara Lidi</span>
+                <small>Cek gas O₂</small>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- KOLOM TENGAH: MEJA PRAKTIKUM SVG INTERAKTIF -->
+        <section class="card lab-bench-card">
+          <div class="card-header">
+            <h2 class="card-title" id="benchTitle">🧪 Uji 1: Hati Ayam | Netral | 30 °C</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-amber btn-sm" id="btnMolecular" data-open-modal="modalMolecular">
+                🔬 Lihat Reaksi Molekuler
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetTube">↻ Reset Tabung</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnResetAll">Reset Semua</button>
+            </div>
+          </div>
+
+          <div class="bench-stage" id="dropStage" aria-label="Area drop tabung reaksi">
+            <div class="bench-hud">
+              <span class="badge badge-blue" id="tubeLabelBadge">Tabung: Uji 1</span>
+              <span class="timer-box" id="timerDisplay">⏱ Observasi: 15 dtk</span>
+              <span class="badge badge-amber" id="tempBadge">🌡 Suhu: 30 °C</span>
+            </div>
+
+            <div class="svg-wrap">
+              <svg id="labSvg" viewBox="0 0 440 310" role="img" aria-label="Ilustrasi tabung reaksi enzim katalase">
+                <defs>
+                  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+                    <stop offset="30%" stop-color="#e0f2fe" stop-opacity="0.22"/>
+                    <stop offset="80%" stop-color="#bae6fd" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.55"/>
+                  </linearGradient>
+                  <clipPath id="tubeInteriorClip">
+                    <path d="M182 96 H258 V238 A38 38 0 0 1 182 238 Z"/>
+                  </clipPath>
+                </defs>
+
+                <!-- Penangas air suhu (30 C biru hangat / 45 C merah oranye) -->
+                <rect id="bathTank" x="122" y="186" width="196" height="94" rx="14" fill="#bae6fd" fill-opacity="0.58" stroke="#0284c7" stroke-width="2.5"/>
+                <rect x="130" y="256" width="180" height="16" rx="6" fill="#0b2545" fill-opacity="0.14"/>
+                <text id="bathText" x="220" y="270" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">Penangas Air • 30 °C</text>
+
+                <!-- Rak penyangga tabung kayu -->
+                <rect x="102" y="274" width="236" height="16" rx="6" fill="#7c4a21"/>
+                <rect x="116" y="128" width="10" height="148" rx="4" fill="#8f582a"/>
+                <rect x="314" y="128" width="10" height="148" rx="4" fill="#8f582a"/>
+                <rect x="112" y="124" width="216" height="10" rx="5" fill="#9e6433"/>
+
+                <!-- Pipet tetes di atas tabung -->
+                <g id="pipetteGroup" transform="translate(220, 12)">
+                  <rect x="-7" y="0" width="14" height="22" rx="7" fill="#d97706"/>
+                  <path d="M-5 22 H5 L2 58 H-2 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+                  <rect x="-3" y="34" width="6" height="16" rx="2" fill="#38bdf8" opacity="0.75"/>
+                </g>
+
+                <!-- Tetesan cairan saat H2O2 diteteskan -->
+                <circle id="fallingDrop" cx="220" cy="74" r="5" fill="#0284c7" opacity="0"/>
+
+                <!-- Isi cairan dalam tabung -->
+                <g clip-path="url(#tubeInteriorClip)">
+                  <rect id="liquidRect" x="180" y="276" width="80" height="0" fill="#dbeafe" fill-opacity="0.75"/>
+                  <!-- Sampel jaringan (Hati Ayam / Sawi) -->
+                  <g id="sampleHatiSvg" opacity="0">
+                    <path d="M196 254c-4-7 2-17 13-18 11-2 23 3 27 11 4 7-1 16-11 18-10 2-24-2-29-11z" fill="#8b2635" stroke="#4c0d17" stroke-width="2"/>
+                    <ellipse cx="214" cy="247" rx="7" ry="3" fill="#be4b5c" opacity="0.5"/>
+                  </g>
+                  <g id="sampleSawiSvg" opacity="0">
+                    <path d="M220 267c-15-2-23-13-17-24 4-7 29-7 34 0 6 11-2 22-17 24z" fill="#2e9e5b" stroke="#165a31" stroke-width="2"/>
+                    <path d="M220 241v25M220 249l-8-4M220 255l9-4" stroke="#dcfce7" stroke-width="1.8" stroke-linecap="round"/>
+                  </g>
+                  <!-- Layer animasi gelembung gas O2 -->
+                  <g id="bubblesLayer"></g>
+                </g>
+
+                <!-- Dinding kaca tabung reaksi -->
+                <path d="M180 96 H260 V238 A40 40 0 0 1 180 238 Z" fill="url(#glassGrad)" stroke="#1e3a5f" stroke-width="3"/>
+                <rect x="174" y="90" width="92" height="8" rx="4" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="2.4"/>
+                <!-- Garis skala volume kaca -->
+                <line x1="186" y1="150" x2="198" y2="150" stroke="#1e3a5f" stroke-width="1.5" opacity="0.5"/>
+                <line x1="186" y1="180" x2="202" y2="180" stroke="#1e3a5f" stroke-width="1.5" opacity="0.5"/>
+                <line x1="186" y1="210" x2="198" y2="210" stroke="#1e3a5f" stroke-width="1.5" opacity="0.5"/>
+
+                <!-- Bara Lidi Uji Gas O2 (muncul saat diuji) -->
+                <g id="emberGroup" opacity="0" transform="translate(262, 62)">
+                  <line x1="88" y1="16" x2="-38" y2="30" stroke="#7c2d12" stroke-width="5.5" stroke-linecap="round"/>
+                  <circle id="emberOuterGlow" cx="-41" cy="30" r="10" fill="#fb923c" opacity="0.45"/>
+                  <path id="emberFlame" d="M-41 30 C-54 18 -49 4 -38 0 C-33 10 -28 20 -41 30 Z" fill="#facc15" opacity="0"/>
+                  <circle id="emberTip" cx="-41" cy="30" r="5" fill="#f97316"/>
+                </g>
+
+                <!-- Label tabung -->
+                <rect x="28" y="28" width="128" height="44" rx="10" fill="#ffffff" stroke="#164b8a" stroke-width="1.8"/>
+                <text id="svgTubeTag" x="92" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#0b2545">UJI 1</text>
+                <text id="svgTubeSub" x="92" y="64" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Siapkan bahan</text>
+              </svg>
+            </div>
+
+            <div class="bench-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnQuickFill">⚡ Muat Pengaturan Skenario Ini</button>
+              <button type="button" class="btn btn-amber btn-sm" id="btnDropH2O2">💧 Teteskan H₂O₂</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnTestEmber">🔥 Uji Bara Lidi</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- KOLOM KANAN: INDIKATOR HASIL & STATUS TABUNG -->
+        <aside class="card">
+          <div class="card-header">
+            <h2 class="card-title">📊 Hasil Pengamatan</h2>
+            <span class="badge badge-teal" id="bubbleBadge">Skala 0/4</span>
+          </div>
+
+          <div class="meter-box">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; color:var(--blue-900);">
+              <span>Intensitas Gelembung O₂</span>
+              <span id="bubbleText">Belum bereaksi</span>
+            </div>
+            <div class="scale-bars" id="scaleBars">
+              <div class="scale-seg"></div>
+              <div class="scale-seg"></div>
+              <div class="scale-seg"></div>
+              <div class="scale-seg"></div>
+            </div>
+          </div>
+
+          <ul class="state-list">
+            <li><span>Sampel jaringan</span><strong id="stateSample">Belum dipilih</strong></li>
+            <li><span>Kondisi pH</span><strong id="statePh">Netral</strong></li>
+            <li><span>Suhu penangas</span><strong id="stateTemp">30 °C</strong></li>
+            <li><span>Substrat H₂O₂</span><strong id="stateH2O2">Belum diteteskan</strong></li>
+            <li><span>Uji bara lidi</span><strong id="stateEmber">Belum diuji</strong></li>
+          </ul>
+
+          <div class="reaction-banner" id="observationHint">
+            Masukkan <strong>sampel jaringan</strong> (Hati Ayam atau Sawi), atur <strong>pH</strong> dan <strong>suhu</strong>, lalu teteskan <strong>H₂O₂</strong> untuk memulai timer observasi 15 detik.
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" style="width:100%;" id="btnGoLks">
+              Catat ke LKS →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: LEMBAR KERJA SISWA (LKS) INTERAKTIF
+         ================================================================= -->
+    <section id="view-lks" class="view-section" aria-label="Lembar Kerja Siswa">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📝 Lembar Kerja Siswa (LKS) — Enzim Katalase</h2>
+            <p style="font-size:0.82rem; color:var(--slate-500); margin-top:2px;">
+              Tujuan: Menyelidiki peranan enzim katalase, faktor yang mempengaruhinya (sumber jaringan, pH, suhu), serta memahami reaksi kimia penguraian H₂O₂.
+            </p>
+          </div>
+          <span class="badge badge-amber" id="lksBadge">Belum divalidasi</span>
+        </div>
+
+        <!-- Identitas Siswa / Kelompok -->
+        <div class="lks-grid">
+          <div class="field">
+            <label for="siswaNama">Nama Siswa / Kelompok</label>
+            <input type="text" id="siswaNama" placeholder="Contoh: Kelompok 2 — XI MIPA 1" />
+          </div>
+          <div class="field">
+            <label for="siswaKelas">Kelas / Tanggal</label>
+            <input type="text" id="siswaKelas" placeholder="Contoh: XI MIPA 1 / 14 Des 2026" />
+          </div>
+        </div>
+
+        <!-- Tabel Pengamatan 5 Uji Wajib -->
+        <h3 style="font-size:0.95rem; color:var(--blue-900); margin-bottom:4px;">Tabel Pengamatan 5 Uji Wajib</h3>
+        <p style="font-size:0.79rem; color:var(--slate-500);">Pilih skala gelembung (0–4) dan kondisi bara api sesuai hasil yang kamu amati di meja simulasi.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Uji</th>
+                <th>Perlakuan</th>
+                <th>Skala Gelembung (0–4)</th>
+                <th>Kondisi Bara Lidi</th>
+                <th>Status Cek</th>
+              </tr>
+            </thead>
+            <tbody id="lksTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Pertanyaan Analisis LKS -->
+        <div style="display:grid; gap:14px; margin-bottom:16px;">
+          <div class="field">
+            <label for="lksQ1">1. Pada perlakuan manakah pembentukan gelembung gas paling banyak? Mengapa demikian?</label>
+            <textarea id="lksQ1" rows="3" placeholder="Tuliskan perlakuan dengan gelembung terbanyak dan alasan ilmiahnya..."></textarea>
+          </div>
+          <div class="field">
+            <label for="lksQ2">2. Gas apakah yang terbentuk dari reaksi tersebut? Jelaskan berdasarkan hasil percobaan !</label>
+            <textarea id="lksQ2" rows="3" placeholder="Sebutkan jenis gas yang terbentuk dan kaitkan dengan hasil uji gelembung serta bara lidi..."></textarea>
+          </div>
+          <div class="field">
+            <label for="lksQ3">3. Faktor apakah yang mempengaruhi kerja enzim katalase? Jelaskan berdasarkan hasil percobaan!</label>
+            <textarea id="lksQ3" rows="3" placeholder="Jelaskan pengaruh jenis jaringan (hati ayam vs sawi), pH (HCl/KOH), dan suhu (30 °C vs 45 °C)..."></textarea>
+          </div>
+          <div class="field">
+            <label for="lksQ4">4. Bagaimanakah kesimpulan dari hasil percobaan yang telah anda lakukan?</label>
+            <textarea id="lksQ4" rows="3" placeholder="Tuliskan kesimpulan menyeluruh mengenai fungsi enzim katalase dan faktor-faktor yang mempengaruhinya..."></textarea>
+          </div>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+          <button type="button" class="btn btn-amber" id="btnCheckLks">✅ Cek Jawaban</button>
+          <button type="button" class="btn btn-outline" id="btnToggleAnswerKey">💡 Kunci &amp; Pembahasan Soal</button>
+          <button type="button" class="btn btn-outline" id="btnPrintLks">🖨 Cetak Laporan</button>
+          <button type="button" class="btn btn-primary" id="btnCopySummary">📋 Salin Ringkasan Laporan</button>
+        </div>
+
+        <div class="reaction-banner" id="lksAnswerKeyBox" style="display:none; margin-top:12px;">
+          <strong style="color:var(--blue-900); display:block; margin-bottom:6px;">💡 Acuan Jawaban &amp; Pembahasan (Soal 1–4):</strong>
+          <ul style="padding-left:18px; display:grid; gap:6px; font-size:0.82rem;">
+            <li><strong>1. Gelembung paling banyak:</strong> Pada perlakuan <strong>hati ayam + kondisi netral + suhu 30 °C + H₂O₂</strong> (Uji 1), karena ekstrak hati ayam memiliki kadar enzim katalase tinggi dan berada pada lingkungan yang mendukung kerja optimal sisi aktif enzim.</li>
+            <li><strong>2. Gas yang terbentuk:</strong> Gas <strong>oksigen (O₂)</strong>, yang berasal dari penguraian hidrogen peroksida oleh enzim katalase (<strong>2 H₂O₂ → 2 H₂O + O₂↑</strong>). Hal ini ditunjukkan oleh munculnya gelembung gas dan nyala bara lidi yang menjadi terang pada kondisi katalase aktif (serta melemah/padam saat gelembung sedikit atau tidak ada).</li>
+            <li><strong>3. Faktor yang mempengaruhi:</strong> (a) <em>Jenis/sumber jaringan</em>: hati ayam menghasilkan gelembung lebih banyak dibanding sawi karena kadar katalasenya lebih tinggi; (b) <em>pH (asam HCl dan basa KOH)</em>: suasana asam maupun basa menghambat kerja enzim dan mengganggu kesesuaian sisi aktif sehingga gelembung sangat sedikit/tidak ada; (c) <em>Suhu (30 °C vs 45 °C)</em>: pada 30 °C enzim bekerja lebih baik dibanding 45 °C yang mulai menurunkan efektivitas akibat perubahan konformasi/denaturasi awal.</li>
+            <li><strong>4. Kesimpulan:</strong> Enzim katalase berperan menguraikan H₂O₂ menjadi H₂O dan gas O₂, dan aktivitasnya dipengaruhi oleh sumber jaringan, pH (asam/basa), serta suhu, dengan kerja terbaik pada kondisi yang sesuai (netral, suhu 30 °C, dan sumber katalase melimpah seperti hati ayam).</li>
+          </ul>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnFillSampleAnswers">✍️ Isi Contoh ke Kolom Jawaban</button>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="lksFeedback" role="status" aria-live="polite"></div>
+
+        <!-- Layar Ringkasan Akhir -->
+        <div class="summary-hero" id="finalSummary">
+          <div>
+            <h3 style="font-size:1.05rem; margin-bottom:4px;">🏆 Ringkasan Ketuntasan Praktikum Mandiri</h3>
+            <p id="summaryDetail" style="font-size:0.84rem; color:var(--amber-100);">
+              Selesaikan 5 uji di meja simulasi lalu tekan "Cek Jawaban" pada LKS untuk melihat lencana ketuntasanmu.
+            </p>
+          </div>
+          <span class="badge badge-amber" id="summaryBadge" style="font-size:0.86rem; padding:7px 14px;">Lencana: Peneliti Pemula</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       MODAL 1: ATURAN MAIN
+       ================================================================= -->
+  <div class="modal-backdrop" id="modalAturan" role="dialog" aria-modal="true" aria-labelledby="titleAturan">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 class="card-title" id="titleAturan">📘 Aturan Main &amp; Panduan Praktikum Mandiri</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalAturan">Tutup ✕</button>
+      </div>
+      <div style="display:grid; gap:14px; font-size:0.86rem; color:var(--slate-700);">
+        <div style="background:var(--blue-50); border:1px solid var(--blue-100); border-radius:var(--radius-md); padding:11px 13px;">
+          Bayangkan lab virtual ini seperti permainan eksperimen ringan: kita ingin melihat bagaimana <strong>enzim katalase</strong> bekerja memecah cairan <strong>H₂O₂</strong> menjadi air (<strong>H₂O</strong>) dan gas oksigen (<strong>O₂</strong>) pada <strong>hati ayam</strong>, <strong>sawi</strong>, suasana <strong>HCl</strong> (asam) &amp; <strong>KOH</strong> (basa), serta suhu <strong>30 °C</strong> dan <strong>45 °C</strong>.
+        </div>
+
+        <div>
+          <strong style="color:var(--blue-900); font-size:0.92rem;">1. Aturan Main yang Perlu Kamu Tahu:</strong>
+          <ul style="padding-left:18px; margin-top:5px; display:grid; gap:5px;">
+            <li><strong>Boleh Klik atau Geser (Drag-and-Drop):</strong> Masukkan alat/bahan ke tabung dengan mengkliknya atau menyeretnya ke area meja tabung di tengah.</li>
+            <li><strong>Kerjakan Uji 1–5 (Plus Mode Bebas):</strong> Mulai dari <strong>Uji 1</strong> sampai <strong>Uji 5</strong> agar perbandingannya runtut; pakai <strong>Bebas</strong> untuk mencoba kombinasi sendiri.</li>
+            <li><strong>Skala Gelembung O₂ (0–4):</strong> Semakin ramai gelembung naik, semakin aktif enzim bekerja. <strong>0</strong> = tidak ada gelembung, <strong>1–2</strong> = sangat sedikit / sedikit–sedang, <strong>3</strong> = banyak, <strong>4</strong> = sangat banyak / deras.</li>
+            <li><strong>Uji Bara Lidi:</strong> Klik <strong>Uji Bara Lidi</strong> setelah H₂O₂ diteteskan untuk mengecek gas O₂—<strong>menyala terang</strong> berarti O₂ melimpah, <strong>redup</strong> berarti sedikit, dan <strong>padam</strong> berarti nyaris tidak ada.</li>
+            <li><strong>Jangan Lupa Lihat Hasil di "Hasil Pengamatan":</strong> Setiap kali meneteskan H₂O₂ atau menguji bara lidi, cek panel <strong>📊 Hasil Pengamatan</strong> di sebelah kanan untuk melihat skala gelembung, status tiap bahan, dan catatan penjelasan singkat sebelum mencatat ke tab <strong>LKS</strong>.</li>
+            <li><strong>Skor &amp; Lencana:</strong> Lengkapi 5 uji dan validasi tabel pada tab <strong>LKS</strong> (maksimal <strong>100 poin</strong>, 20 poin per uji) untuk meraih lencana <em>Ahli Katalase Nusantara</em> (nilai ≥ 85).</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--blue-900); font-size:0.92rem;">2. Langkah-Langkah Praktikum dari Awal sampai Selesai:</strong>
+          <ol style="padding-left:18px; margin-top:5px; display:grid; gap:5px;">
+            <li><strong>Pilih Tabung Uji:</strong> Klik <strong>Uji 1</strong> di bagian atas (atau klik <strong>⚡ Muat Pengaturan Skenario Ini</strong> untuk memuat bahan dan suhu awal skenario tersebut).</li>
+            <li><strong>Masukkan Sampel:</strong> Klik atau seret <strong>Hati Ayam</strong> atau <strong>Sawi</strong> dengan takaran setara.</li>
+            <li><strong>Atur pH &amp; Suhu:</strong> Pilih <strong>Netral</strong>, <strong>HCl</strong> (asam), atau <strong>KOH</strong> (basa), lalu atur penangas ke <strong>Suhu 30 °C</strong> atau <strong>Suhu 45 °C</strong>.</li>
+            <li><strong>Teteskan H₂O₂:</strong> Klik <strong>💧 Teteskan H₂O₂</strong> (atau klik/seret alatnya) untuk memulai timer observasi 15 detik dan memunculkan gelembung.</li>
+            <li><strong>Uji Bara Lidi &amp; Lihat Hasil Pengamatan:</strong> Klik <strong>🔥 Uji Bara Lidi</strong>, lalu perhatikan panel <strong>📊 Hasil Pengamatan</strong> di sisi kanan (skala gelembung, status pH/suhu/H₂O₂/bara lidi, dan kotak penjelasan di bawahnya).</li>
+            <li><strong>Ulangi Uji 2–5 &amp; Isi LKS:</strong> Lanjutkan untuk <strong>Uji 2</strong> sampai <strong>Uji 5</strong> (gunakan <strong>↻ Reset Tabung</strong> bila ingin mengulang satu tabung), lalu buka tab <strong>LKS</strong>, isi tabel serta soal 1–4, dan tekan <strong>✅ Cek Jawaban</strong>.</li>
+          </ol>
+        </div>
+
+        <div>
+          <strong style="color:var(--blue-900); font-size:0.92rem;">3. Fungsi Tombol "🔬 Lihat Reaksi Molekuler":</strong>
+          <p style="margin-top:4px;">
+            Jika gelembung di tabung adalah pemandangan dari jauh, tombol <strong>🔬 Lihat Reaksi Molekuler</strong> adalah "kaca pembesar" untuk melihat gerak molekul <strong>H₂O₂</strong>, sisi aktif <strong>Enzim Katalase</strong>, serta terbentuknya <strong>2 H₂O + O₂ ↑</strong>. Saat dibuka, kondisinya otomatis mengikuti tabung yang sedang kamu amati, dan kamu bisa mengganti kondisi (<strong>Normal 30 °C</strong>, <strong>Asam HCl</strong>, <strong>Basa KOH</strong>, <strong>Suhu 45 °C</strong>), menekan <strong>⏸ Jeda / ▶ Putar</strong> atau <strong>↻ Ulangi</strong>, serta membaca penjelasan ilmiahnya.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 2: LIHAT REAKSI MOLEKULER (ANIMASI + PENJELASAN ILMIAH)
+       ================================================================= -->
+  <div class="modal-backdrop" id="modalMolecular" role="dialog" aria-modal="true" aria-labelledby="titleMolecular">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 class="card-title" id="titleMolecular">🔬 Animasi &amp; Penjelasan Ilmiah Enzim Katalase</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modalMolecular">Tutup ✕</button>
+      </div>
+
+      <div class="eq-box">2 H₂O₂ —(enzim katalase)→ 2 H₂O + O₂ (gas)</div>
+
+      <div class="mol-stage-wrap">
+        <div class="mol-mode-bar" role="group" aria-label="Pilih kondisi enzim">
+          <button type="button" class="mol-mode-btn active" data-mol-mode="normal">Normal (Netral, 30 °C)</button>
+          <button type="button" class="mol-mode-btn" data-mol-mode="hcl">Asam (HCl)</button>
+          <button type="button" class="mol-mode-btn" data-mol-mode="koh">Basa (KOH)</button>
+          <button type="button" class="mol-mode-btn" data-mol-mode="heat">Suhu 45 °C</button>
+        </div>
+
+        <svg id="molAnimSvg" viewBox="0 0 620 220" role="img" aria-label="Animasi pengikatan H2O2 pada sisi aktif enzim katalase">
+          <!-- Latar grid halus -->
+          <rect x="0" y="0" width="620" height="220" fill="#f8fbff"/>
+          <text x="18" y="24" font-size="11" font-weight="700" fill="#475569" id="molCanvasLabel">
+            Kondisi Normal • Sisi aktif enzim komplementer terhadap substrat H₂O₂
+          </text>
+
+          <!-- Enzim katalase (berubah bentuk sesuai kondisi pH/suhu) -->
+          <g id="molEnzymeGroup" transform="translate(215, 76)">
+            <path id="molEnzymeBody"
+              d="M12 114 C4 54 36 12 95 12 C154 12 186 54 178 114 L132 114 C132 76 117 56 95 56 C73 56 58 76 58 114 Z"
+              fill="#1e62b0" stroke="#0b2545" stroke-width="3"/>
+            <text x="95" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#fde68a">
+              Enzim Katalase
+            </text>
+            <text x="95" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a5f">
+              Sisi Aktif
+            </text>
+          </g>
+
+          <!-- Ion pengganggu (muncul saat HCl / KOH / getaran panas 45 C) -->
+          <g id="molDisturbLayer" opacity="0"></g>
+
+          <!-- Dua molekul substrat H2O2 -->
+          <g id="molSub1" transform="translate(56, 134)">
+            <rect x="-28" y="-16" width="56" height="32" rx="12" fill="#fbbf24" stroke="#92400e" stroke-width="2.2"/>
+            <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2545">H₂O₂</text>
+          </g>
+          <g id="molSub2" transform="translate(56, 178)">
+            <rect x="-28" y="-16" width="56" height="32" rx="12" fill="#f59e0b" stroke="#92400e" stroke-width="2.2"/>
+            <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2545">H₂O₂</text>
+          </g>
+
+          <!-- Produk reaksi: 2 H2O dan 1 O2 (gas) -->
+          <g id="molProdH2O1" transform="translate(470, 128)" opacity="0">
+            <circle cx="0" cy="0" r="19" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#082f49">H₂O</text>
+          </g>
+          <g id="molProdH2O2" transform="translate(524, 166)" opacity="0">
+            <circle cx="0" cy="0" r="19" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#082f49">H₂O</text>
+          </g>
+          <g id="molProdO2" transform="translate(546, 92)" opacity="0">
+            <circle cx="0" cy="0" r="22" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.4"/>
+            <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#115e59">O₂ ↑</text>
+          </g>
+        </svg>
+
+        <div class="mol-controls">
+          <span class="mol-phase-pill" id="molPhaseText">Tahap 1/3: Substrat H₂O₂ mendekati sisi aktif</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnMolPlayPause">⏸ Jeda</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnMolReplay">↻ Ulangi</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mol-sci-box" id="molSciExplain"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    Dibuat oleh <strong>Yanuar Agustin, S.Si</strong> • <strong>SMAN 1 Kedungdung</strong>
+  </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       DATA SKENARIO UJI WAJIB & LOGIKA ILMIAH ENZIM KATALASE
+       Semua hasil mengikuti prinsip biologi secara konsisten dan akurat.
+       ===================================================================== */
+    const SCENARIOS = [
+      {
+        id: "uji1",
+        code: "Uji 1",
+        title: "Hati Ayam | Netral | 30 °C",
+        sample: "hati",
+        ph: "netral",
+        temp: "30",
+        expectedBubble: 4,
+        expectedEmber: "terang"
+      },
+      {
+        id: "uji2",
+        code: "Uji 2",
+        title: "Sawi | Netral | 30 °C",
+        sample: "sawi",
+        ph: "netral",
+        temp: "30",
+        expectedBubble: 2,
+        expectedEmber: "redup"
+      },
+      {
+        id: "uji3",
+        code: "Uji 3",
+        title: "Hati Ayam | HCl (asam) | 30 °C",
+        sample: "hati",
+        ph: "hcl",
+        temp: "30",
+        expectedBubble: 0,
+        expectedEmber: "padam"
+      },
+      {
+        id: "uji4",
+        code: "Uji 4",
+        title: "Hati Ayam | KOH (basa) | 30 °C",
+        sample: "hati",
+        ph: "koh",
+        temp: "30",
+        expectedBubble: 0,
+        expectedEmber: "padam"
+      },
+      {
+        id: "uji5",
+        code: "Uji 5",
+        title: "Hati Ayam | Netral | 45 °C",
+        sample: "hati",
+        ph: "netral",
+        temp: "45",
+        expectedBubble: 2,
+        expectedEmber: "redup"
+      },
+      {
+        id: "bebas",
+        code: "Bebas",
+        title: "Mode Eksplorasi Bebas",
+        sample: null,
+        ph: "netral",
+        temp: "30",
+        expectedBubble: null,
+        expectedEmber: null
+      }
+    ];
+
+    /* State utama aplikasi */
+    const state = {
+      activeScenarioId: "uji1",
+      soundOn: true,
+      completedTests: new Set(),
+      lksScore: 0,
+      tubes: {}
+    };
+
+    SCENARIOS.forEach((sc) => {
+      state.tubes[sc.id] = {
+        sample: null,
+        ph: "netral",
+        temp: "30",
+        h2o2Added: false,
+        emberTested: false,
+        bubbleLevel: 0,
+        emberResult: "belum",
+        timerRemaining: 15
+      };
+    });
+
+    let timerInterval = null;
+    let bubbleInterval = null;
+    let audioCtx = null;
+
+    /* State animasi modal reaksi molekuler */
+    const molAnim = {
+      mode: "normal",
+      playing: true,
+      elapsed: 0,
+      lastTime: 0,
+      rafId: null
+    };
+
+    const MOL_MODES = {
+      normal: {
+        label: "Kondisi Normal (Netral, 30 °C) • Sisi aktif komplementer terhadap H₂O₂",
+        fill: "#1e62b0",
+        stroke: "#0b2545",
+        path: "M12 114 C4 54 36 12 95 12 C154 12 186 54 178 114 L132 114 C132 76 117 56 95 56 C73 56 58 76 58 114 Z",
+        disturb: [],
+        title: "Mekanisme Katalisis Optimal (Lock-and-Key / Induced Fit)",
+        points: [
+          "Hidrogen peroksida (H₂O₂) merupakan hasil samping metabolisme sel yang bersifat toksik dan harus segera diuraikan.",
+          "Pada pH netral dan suhu 30 °C, muatan listrik serta bentuk tiga dimensi sisi aktif enzim katalase cocok mengikat 2 molekul H₂O₂ membentuk kompleks enzim–substrat (ES).",
+          "Enzim menurunkan energi aktivasi sehingga ikatan peroksida cepat terputus menghasilkan 2 molekul air (H₂O) dan 1 molekul gas oksigen (O₂) yang tampak sebagai gelembung deras dan menyalakan bara lidi."
+        ]
+      },
+      hcl: {
+        label: "Suasana Asam (HCl) • Ion H⁺ berlebih mengubah muatan & bentuk sisi aktif",
+        fill: "#be123c",
+        stroke: "#4c0519",
+        path: "M12 114 C8 50 42 16 95 20 C148 24 182 52 178 114 L136 114 C122 86 112 72 95 82 C78 72 68 86 54 114 Z",
+        disturb: [
+          { x: 274, y: 146, txt: "H⁺", color: "#fecdd3", stroke: "#be123c" },
+          { x: 344, y: 142, txt: "H⁺", color: "#fecdd3", stroke: "#be123c" }
+        ],
+        title: "Hambatan pH Asam (Penambahan Larutan HCl)",
+        points: [
+          "Penambahan HCl meningkatkan konsentrasi ion H⁺ di sekitar molekul protein enzim katalase.",
+          "Ion H⁺ memprotonasi gugus samping asam amino pada sisi aktif, merusak ikatan ionik dan ikatan hidrogen penjaga bentuk enzim.",
+          "Akibatnya H₂O₂ gagal terikat dengan baik sehingga laju pembentukan gas O₂ turun drastis (gelembung 0–1/4 dan bara lidi padam)."
+        ]
+      },
+      koh: {
+        label: "Suasana Basa (KOH) • Ion OH⁻ berlebih mengganggu konformasi sisi aktif",
+        fill: "#6d28d9",
+        stroke: "#2e1065",
+        path: "M12 114 C6 56 44 18 95 16 C152 14 184 56 178 114 L138 114 C132 78 106 86 95 76 C84 86 58 78 52 114 Z",
+        disturb: [
+          { x: 272, y: 148, txt: "OH⁻", color: "#ddd6fe", stroke: "#6d28d9" },
+          { x: 346, y: 146, txt: "OH⁻", color: "#ddd6fe", stroke: "#6d28d9" }
+        ],
+        title: "Hambatan pH Basa (Penambahan Larutan KOH)",
+        points: [
+          "Penambahan KOH meningkatkan konsentrasi ion OH⁻ yang menarik proton dari gugus fungsional enzim.",
+          "Perubahan muatan ini mengubah geometri sisi aktif katalase sehingga tidak lagi komplementer dengan molekul H₂O₂.",
+          "Penguraian H₂O₂ menjadi H₂O dan O₂ sangat terhambat sehingga gelembung hampir tidak terbentuk dan bara lidi padam."
+        ]
+      },
+      heat: {
+        label: "Suhu 45 °C • Energi kinetik tinggi memicu getaran & denaturasi awal",
+        fill: "#d97706",
+        stroke: "#78350f",
+        path: "M12 114 C2 58 38 14 95 18 C152 22 188 58 178 114 L134 114 C128 80 112 68 95 70 C78 68 62 80 56 114 Z",
+        disturb: [
+          { x: 256, y: 74, txt: "♨", color: "#fef3c7", stroke: "#d97706" },
+          { x: 364, y: 74, txt: "♨", color: "#fef3c7", stroke: "#d97706" }
+        ],
+        title: "Pengaruh Kenaikan Suhu ke 45 °C (Denaturasi Awal)",
+        points: [
+          "Pada suhu 30 °C struktur enzim katalase masih stabil dan bekerja optimal.",
+          "Ketika suhu naik ke 45 °C, getaran termal mulai melemahkan ikatan non-kovalen (hidrogen dan hidrofobik) sehingga sebagian sisi aktif berubah bentuk.",
+          "Sebagian molekul enzim masih bekerja tetapi efisiensi menurun dibanding 30 °C, menghasilkan gelembung sedang (skala 1–2/4) dan bara lidi redup."
+        ]
+      }
+    };
+
+    /* =====================================================================
+       EFEK SUARA HALUS (WEB AUDIO API — TANPA FILE EKSTERNAL)
+       ===================================================================== */
+    function playTone(freq, duration = 0.09, type = "sine", gainVal = 0.06) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        /* Abaikan jika browser membatasi autoplay audio */
+      }
+    }
+
+    function playDropSound() {
+      playTone(620, 0.07, "sine", 0.07);
+      setTimeout(() => playTone(900, 0.08, "sine", 0.05), 55);
+    }
+
+    function playBubblePop(level) {
+      if (level <= 0) return;
+      const base = 360 + Math.random() * 440;
+      playTone(base, 0.05, "triangle", Math.min(0.035, 0.012 * level));
+    }
+
+    /* Efek suara desis & gelembung reaksi saat H2O2 diteteskan */
+    function playReactionStartSound(level) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        if (level <= 0) {
+          /* Reaksi sangat lemah / tidak ada gelembung: suara desis pelan menurun */
+          playTone(260, 0.14, "sine", 0.04);
+          return;
+        }
+
+        /* Rangkaian bunyi gelembung naik & desis aktif sesuai skala (1..4) */
+        const notes = level >= 4
+          ? [420, 560, 720, 920, 1140]
+          : level === 2
+            ? [380, 500, 640]
+            : [340, 440];
+
+        notes.forEach((freq, idx) => {
+          setTimeout(() => {
+            playTone(freq, 0.085, "triangle", Math.min(0.065, 0.016 * level));
+          }, idx * 65);
+        });
+      } catch (err) {
+        /* Abaikan jika audio diblokir browser */
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2900);
+    }
+
+    /* =====================================================================
+       PERHITUNGAN HASIL REAKSI KATALASE
+       ===================================================================== */
+    function computeReaction(tube) {
+      if (!tube.sample) {
+        return {
+          bubble: 0,
+          ember: "padam",
+          label: "Tidak ada enzim",
+          explanation: "Belum ada sampel jaringan di dalam tabung, sehingga H₂O₂ tidak terurai."
+        };
+      }
+
+      if (tube.sample === "hati") {
+        if (tube.ph === "hcl") {
+          return {
+            bubble: 0,
+            ember: "padam",
+            label: "Tidak ada / sangat sedikit (0/4)",
+            explanation: "Suasana asam (HCl) mengganggu struktur sisi aktif enzim katalase sehingga reaksi hampir berhenti."
+          };
+        }
+        if (tube.ph === "koh") {
+          return {
+            bubble: 0,
+            ember: "padam",
+            label: "Tidak ada / sangat sedikit (0/4)",
+            explanation: "Suasana basa (KOH) menghambat kerja enzim katalase sehingga gas O₂ sangat minim."
+          };
+        }
+        if (tube.temp === "45") {
+          return {
+            bubble: 2,
+            ember: "redup",
+            label: "Sedikit–sedang (2/4)",
+            explanation: "Pada suhu 45 °C aktivitas enzim menurun dibanding 30 °C karena mulai terjadi denaturasi awal."
+          };
+        }
+        return {
+          bubble: 4,
+          ember: "terang",
+          label: "Sangat banyak / deras (4/4)",
+          explanation: "Hati ayam kaya enzim katalase; pada kondisi netral dan suhu 30 °C penguraian H₂O₂ berlangsung sangat cepat."
+        };
+      }
+
+      /* Sampel Sawi */
+      if (tube.ph !== "netral") {
+        return {
+          bubble: 0,
+          ember: "padam",
+          label: "Tidak ada (0/4)",
+          explanation: "Kadar katalase sawi rendah dan makin terhambat pada pH asam/basa."
+        };
+      }
+      if (tube.temp === "45") {
+        return {
+          bubble: 1,
+          ember: "redup",
+          label: "Sangat sedikit (1/4)",
+          explanation: "Kadar katalase sawi lebih rendah dari hati ayam dan makin menurun pada suhu 45 °C."
+        };
+      }
+      return {
+        bubble: 2,
+        ember: "redup",
+        label: "Sedikit–sedang (2/4)",
+        explanation: "Sawi mengandung enzim katalase lebih sedikit dibanding hati ayam, sehingga gelembung O₂ lebih terbatas."
+      };
+    }
+
+    /* =====================================================================
+       RENDER BAR SKENARIO, MEJA SIMULASI & INDIKATOR
+       ===================================================================== */
+    function getActiveScenario() {
+      return SCENARIOS.find((s) => s.id === state.activeScenarioId) || SCENARIOS[0];
+    }
+
+    function getActiveTube() {
+      return state.tubes[state.activeScenarioId];
+    }
+
+    function renderScenarioBar() {
+      const bar = document.getElementById("scenarioBar");
+      bar.innerHTML = "";
+      SCENARIOS.forEach((sc) => {
+        const done = state.completedTests.has(sc.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-chip" +
+          (sc.id === state.activeScenarioId ? " active" : "") +
+          (done ? " done" : "");
+        btn.innerHTML = `
+          <span class="chip-top">
+            <span>${sc.code}</span>
+            <span>${done ? "✅" : sc.id === "bebas" ? "✨" : "○"}</span>
+          </span>
+          <span class="chip-sub">${sc.title}</span>
+        `;
+        btn.addEventListener("click", () => selectScenario(sc.id));
+        bar.appendChild(btn);
+      });
+    }
+
+    function selectScenario(id) {
+      stopTimers();
+      state.activeScenarioId = id;
+      renderScenarioBar();
+      renderBench();
+    }
+
+    function stopTimers() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (bubbleInterval) {
+        clearInterval(bubbleInterval);
+        bubbleInterval = null;
+      }
+    }
+
+    function renderBench() {
+      const sc = getActiveScenario();
+      const tube = getActiveTube();
+
+      document.getElementById("benchTitle").textContent = `🧪 ${sc.code}: ${sc.title}`;
+      document.getElementById("tubeLabelBadge").textContent = `Tabung: ${sc.code}`;
+      document.getElementById("svgTubeTag").textContent = sc.code.toUpperCase();
+      document.getElementById("svgTubeSub").textContent = tube.sample
+        ? `${tube.sample === "hati" ? "Hati" : "Sawi"} • ${tube.ph.toUpperCase()} • ${tube.temp}°C`
+        : "Siapkan bahan";
+
+      document.getElementById("tempBadge").textContent = `🌡 Suhu: ${tube.temp} °C`;
+      document.getElementById("bathText").textContent = `Penangas Air • ${tube.temp} °C`;
+      const bathTank = document.getElementById("bathTank");
+      if (tube.temp === "45") {
+        bathTank.setAttribute("fill", "#fecdd3");
+        bathTank.setAttribute("stroke", "#e11d48");
+      } else {
+        bathTank.setAttribute("fill", "#bae6fd");
+        bathTank.setAttribute("stroke", "#0284c7");
+      }
+
+      /* Tampilan sampel dalam tabung */
+      document.getElementById("sampleHatiSvg").setAttribute("opacity", tube.sample === "hati" ? "1" : "0");
+      document.getElementById("sampleSawiSvg").setAttribute("opacity", tube.sample === "sawi" ? "1" : "0");
+
+      /* Tinggi dan warna cairan dalam tabung */
+      const liq = document.getElementById("liquidRect");
+      let h = 0;
+      if (tube.sample) h += 38;
+      if (tube.ph !== "netral") h += 16;
+      if (tube.h2o2Added) h += 34;
+      liq.setAttribute("y", String(276 - h));
+      liq.setAttribute("height", String(h));
+      if (tube.ph === "hcl") liq.setAttribute("fill", "#fecdd3");
+      else if (tube.ph === "koh") liq.setAttribute("fill", "#ddd6fe");
+      else liq.setAttribute("fill", "#dbeafe");
+
+      /* Highlight alat yang aktif di panel kiri */
+      document.querySelectorAll(".tool-item").forEach((el) => el.classList.remove("selected"));
+      if (tube.sample) document.getElementById(`tool-sample-${tube.sample}`)?.classList.add("selected");
+      document.getElementById(`tool-ph-${tube.ph}`)?.classList.add("selected");
+      document.getElementById(`tool-temp-${tube.temp}`)?.classList.add("selected");
+
+      /* Timer */
+      document.getElementById("timerDisplay").textContent = `⏱ Observasi: ${tube.timerRemaining} dtk`;
+
+      /* Indikator kanan */
+      document.getElementById("stateSample").textContent =
+        tube.sample === "hati" ? "Hati ayam" : tube.sample === "sawi" ? "Sawi" : "Belum dipilih";
+      document.getElementById("statePh").textContent =
+        tube.ph === "hcl" ? "Asam (HCl)" : tube.ph === "koh" ? "Basa (KOH)" : "Netral";
+      document.getElementById("stateTemp").textContent = `${tube.temp} °C`;
+      document.getElementById("stateH2O2").textContent = tube.h2o2Added ? "Sudah diteteskan" : "Belum diteteskan";
+
+      const emberLabelMap = {
+        belum: "Belum diuji",
+        terang: "Menyala terang 🔥",
+        redup: "Redup / kecil",
+        padam: "Padam"
+      };
+      document.getElementById("stateEmber").textContent = emberLabelMap[tube.emberResult] || "Belum diuji";
+
+      /* Skala gelembung 0 - 4 */
+      document.getElementById("bubbleBadge").textContent = `Skala ${tube.bubbleLevel}/4`;
+      const segs = document.querySelectorAll("#scaleBars .scale-seg");
+      segs.forEach((seg, idx) => seg.classList.toggle("lit", idx < tube.bubbleLevel));
+
+      const bubbleNames = [
+        "Tidak ada gelembung",
+        "Sangat sedikit",
+        "Sedikit–sedang",
+        "Banyak",
+        "Sangat banyak / deras"
+      ];
+      document.getElementById("bubbleText").textContent = tube.h2o2Added
+        ? bubbleNames[tube.bubbleLevel]
+        : "Belum bereaksi";
+
+      /* Visual bara lidi */
+      const emberGroup = document.getElementById("emberGroup");
+      const emberFlame = document.getElementById("emberFlame");
+      const emberOuter = document.getElementById("emberOuterGlow");
+      const emberTip = document.getElementById("emberTip");
+      if (tube.emberTested) {
+        emberGroup.setAttribute("opacity", "1");
+        if (tube.emberResult === "terang") {
+          emberFlame.setAttribute("opacity", "1");
+          emberOuter.setAttribute("opacity", "0.75");
+          emberTip.setAttribute("fill", "#fef08a");
+        } else if (tube.emberResult === "redup") {
+          emberFlame.setAttribute("opacity", "0.35");
+          emberOuter.setAttribute("opacity", "0.35");
+          emberTip.setAttribute("fill", "#fb923c");
+        } else {
+          emberFlame.setAttribute("opacity", "0");
+          emberOuter.setAttribute("opacity", "0.08");
+          emberTip.setAttribute("fill", "#475569");
+        }
+      } else {
+        emberGroup.setAttribute("opacity", "0");
+      }
+
+      document.getElementById("progressPill").textContent = `Uji Selesai: ${state.completedTests.size}/5`;
+      document.getElementById("scorePill").textContent = `Skor LKS: ${state.lksScore}`;
+    }
+
+    function applyTool(tool, value) {
+      const tube = getActiveTube();
+      if (tool === "sample") {
+        tube.sample = value;
+        playTone(460, 0.08, "sine", 0.05);
+        showToast(`Sampel ${value === "hati" ? "Hati Ayam" : "Sawi"} dimasukkan ke tabung.`);
+      } else if (tool === "ph") {
+        tube.ph = value;
+        playDropSound();
+        showToast(`Kondisi pH diatur ke ${value === "hcl" ? "Asam (HCl)" : value === "koh" ? "Basa (KOH)" : "Netral"}.`);
+      } else if (tool === "temp") {
+        tube.temp = value;
+        playTone(value === "45" ? 540 : 380, 0.09, "triangle", 0.05);
+        showToast(`Suhu penangas diatur ke ${value} °C.`);
+      } else if (tool === "h2o2") {
+        triggerH2O2();
+        return;
+      } else if (tool === "ember") {
+        triggerEmberTest();
+        return;
+      }
+
+      if (tube.h2o2Added) {
+        const res = computeReaction(tube);
+        tube.bubbleLevel = res.bubble;
+        document.getElementById("observationHint").textContent = res.explanation;
+      }
+      renderBench();
+    }
+
+    function spawnBubble(level) {
+      const layer = document.getElementById("bubblesLayer");
+      if (!layer || level <= 0) return;
+      const count = level === 4 ? 5 : level === 2 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        const cx = 192 + Math.random() * 56;
+        const startY = 248 + Math.random() * 14;
+        const r = 2 + Math.random() * (level >= 3 ? 4.4 : 2.8);
+        c.setAttribute("cx", cx.toFixed(1));
+        c.setAttribute("cy", startY.toFixed(1));
+        c.setAttribute("r", r.toFixed(1));
+        c.setAttribute("fill", "#ffffff");
+        c.setAttribute("fill-opacity", "0.86");
+        c.setAttribute("stroke", "#0284c7");
+        c.setAttribute("stroke-width", "0.8");
+        layer.appendChild(c);
+
+        const rise = 65 + level * 22 + Math.random() * 25;
+        const dur = Math.max(550, 1250 - level * 150);
+        const t0 = performance.now();
+
+        function step(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          c.setAttribute("cy", (startY - rise * p).toFixed(1));
+          c.setAttribute("opacity", (1 - p * 0.85).toFixed(2));
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            c.remove();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+      playBubblePop(level);
+    }
+
+    function triggerH2O2() {
+      const tube = getActiveTube();
+      if (!tube.sample) {
+        showToast("Masukkan sampel Hati Ayam atau Sawi terlebih dahulu.");
+        return;
+      }
+      stopTimers();
+      tube.h2o2Added = true;
+      tube.emberTested = false;
+      tube.emberResult = "belum";
+      tube.timerRemaining = 15;
+
+      /* Animasi tetesan pipet */
+      const drop = document.getElementById("fallingDrop");
+      drop.classList.remove("drop-anim");
+      void drop.offsetWidth;
+      drop.classList.add("drop-anim");
+      playDropSound();
+
+      const res = computeReaction(tube);
+      tube.bubbleLevel = res.bubble;
+      document.getElementById("observationHint").textContent = res.explanation;
+      renderBench();
+      playReactionStartSound(res.bubble);
+
+      if (res.bubble > 0) {
+        spawnBubble(res.bubble);
+        bubbleInterval = setInterval(() => spawnBubble(res.bubble), res.bubble >= 4 ? 220 : 480);
+      }
+
+      timerInterval = setInterval(() => {
+        tube.timerRemaining -= 1;
+        if (tube.timerRemaining <= 0) {
+          tube.timerRemaining = 0;
+          stopTimers();
+          showToast("Observasi 15 detik selesai. Lanjutkan dengan Uji Bara Lidi.");
+        }
+        document.getElementById("timerDisplay").textContent = `⏱ Observasi: ${tube.timerRemaining} dtk`;
+      }, 1000);
+    }
+
+    function triggerEmberTest() {
+      const sc = getActiveScenario();
+      const tube = getActiveTube();
+      if (!tube.h2o2Added) {
+        showToast("Teteskan H₂O₂ dulu agar reaksi menghasilkan gas O₂.");
+        return;
+      }
+      const res = computeReaction(tube);
+      tube.emberTested = true;
+      tube.emberResult = res.ember;
+      playTone(res.ember === "terang" ? 780 : res.ember === "redup" ? 420 : 210, 0.16, "triangle", 0.06);
+
+      /* Tandai uji wajib selesai jika perlakuan cocok dengan skenario */
+      if (
+        sc.id !== "bebas" &&
+        tube.sample === sc.sample &&
+        tube.ph === sc.ph &&
+        tube.temp === sc.temp
+      ) {
+        state.completedTests.add(sc.id);
+        renderScenarioBar();
+        updateFinalSummary();
+        showToast(`${sc.code} selesai! Catat hasilnya di tab LKS.`);
+      } else {
+        showToast(`Hasil uji bara lidi: ${res.ember.toUpperCase()}.`);
+      }
+      renderBench();
+    }
+
+    function resetActiveTube() {
+      stopTimers();
+      document.getElementById("bubblesLayer").innerHTML = "";
+      state.tubes[state.activeScenarioId] = {
+        sample: null,
+        ph: "netral",
+        temp: "30",
+        h2o2Added: false,
+        emberTested: false,
+        bubbleLevel: 0,
+        emberResult: "belum",
+        timerRemaining: 15
+      };
+      document.getElementById("observationHint").innerHTML =
+        "Tabung direset. Masukkan <strong>sampel jaringan</strong>, atur <strong>pH</strong> dan <strong>suhu</strong>, lalu teteskan <strong>H₂O₂</strong>.";
+      renderBench();
+    }
+
+    function resetAllTubes() {
+      stopTimers();
+      state.completedTests.clear();
+      SCENARIOS.forEach((sc) => {
+        state.tubes[sc.id] = {
+          sample: null,
+          ph: "netral",
+          temp: "30",
+          h2o2Added: false,
+          emberTested: false,
+          bubbleLevel: 0,
+          emberResult: "belum",
+          timerRemaining: 15
+        };
+      });
+      document.getElementById("bubblesLayer").innerHTML = "";
+      renderScenarioBar();
+      renderBench();
+      updateFinalSummary();
+      showToast("Semua tabung telah direset.");
+    }
+
+    /* =====================================================================
+       LKS INTERAKTIF & VALIDASI DIAGNOSTIK BERTAHAP
+       ===================================================================== */
+    function buildLksTable() {
+      const tbody = document.getElementById("lksTableBody");
+      tbody.innerHTML = "";
+      SCENARIOS.slice(0, 5).forEach((sc) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${sc.code}</strong></td>
+          <td>${sc.title} + H₂O₂</td>
+          <td>
+            <select id="lks-bubble-${sc.id}" aria-label="Skala gelembung ${sc.code}">
+              <option value="">-- Pilih 0–4 --</option>
+              <option value="0">0 (Tidak ada)</option>
+              <option value="1">1 (Sangat sedikit)</option>
+              <option value="2">2 (Sedikit–sedang)</option>
+              <option value="3">3 (Banyak)</option>
+              <option value="4">4 (Sangat banyak/deras)</option>
+            </select>
+          </td>
+          <td>
+            <select id="lks-ember-${sc.id}" aria-label="Kondisi bara api ${sc.code}">
+              <option value="">-- Pilih kondisi --</option>
+              <option value="terang">Menyala terang</option>
+              <option value="redup">Redup / kecil</option>
+              <option value="padam">Padam</option>
+            </select>
+          </td>
+          <td id="lks-status-${sc.id}"><span class="badge badge-blue">Belum diisi</span></td>
+        `;
+        tbody.appendChild(tr);
+
+        /* Aktifkan Status Cek secara langsung saat siswa mengubah pilihan */
+        const bSel = document.getElementById(`lks-bubble-${sc.id}`);
+        const eSel = document.getElementById(`lks-ember-${sc.id}`);
+        const onRowChange = () => updateLksRowStatus(sc, true);
+        bSel.addEventListener("change", onRowChange);
+        eSel.addEventListener("change", onRowChange);
+      });
+    }
+
+    function updateLksRowStatus(sc, liveMode = false) {
+      const bVal = document.getElementById(`lks-bubble-${sc.id}`).value;
+      const eVal = document.getElementById(`lks-ember-${sc.id}`).value;
+      const statusEl = document.getElementById(`lks-status-${sc.id}`);
+      if (!statusEl) return false;
+
+      if (liveMode && (bVal === "" || eVal === "")) {
+        statusEl.innerHTML = (bVal === "" && eVal === "")
+          ? `<span class="badge badge-blue">Belum diisi</span>`
+          : `<span class="badge badge-amber">Lengkapi 1 kolom</span>`;
+        return false;
+      }
+
+      const bubbleOk = bVal !== "" && Math.abs(Number(bVal) - sc.expectedBubble) <= (sc.id === "uji1" ? 0 : 1);
+      const emberOk = eVal === sc.expectedEmber;
+
+      if (bubbleOk && emberOk) {
+        statusEl.innerHTML = `<span class="badge badge-teal">Tepat ✓</span>`;
+        return true;
+      }
+
+      statusEl.innerHTML = `<button type="button" class="badge badge-rose" style="border:none; cursor:pointer;" data-jump-uji="${sc.id}">Cek ${sc.code} →</button>`;
+      statusEl.querySelector("[data-jump-uji]")?.addEventListener("click", () => {
+        switchTab("sim");
+        selectScenario(sc.id);
+        showToast(`Silakan periksa kembali hasil pengamatan ${sc.code}.`);
+      });
+      return false;
+    }
+
+    function checkLksAnswers() {
+      let earned = 0;
+      const total = 100;
+      const hints = [];
+
+      /* 5 baris tabel pengamatan (masing-masing 20 poin = 100 poin) */
+      SCENARIOS.slice(0, 5).forEach((sc) => {
+        if (updateLksRowStatus(sc, false)) {
+          earned += 20;
+        } else {
+          hints.push(`Uji ulang ${sc.code} (${sc.title}) di meja simulasi, lalu cocokkan skala gelembung dan bara lidi.`);
+        }
+      });
+
+      state.lksScore = Math.min(total, earned);
+      const scorePillEl = document.getElementById("scorePill");
+      scorePillEl.textContent = `Skor LKS: ${state.lksScore}`;
+      triggerBadgePop(scorePillEl);
+      document.getElementById("lksBadge").textContent = `Skor: ${state.lksScore}/100`;
+
+      const fb = document.getElementById("lksFeedback");
+      fb.classList.add("show");
+      if (hints.length === 0) {
+        fb.classList.remove("warn");
+        fb.classList.add("ok");
+        fb.innerHTML = "<strong>Luar biasa!</strong> Seluruh 5 pengamatan pada tabel LKS sudah tepat (Skor: 100/100).";
+        playTone(660, 0.12, "triangle", 0.06);
+      } else {
+        fb.classList.remove("ok");
+        fb.classList.add("warn");
+        fb.innerHTML = `<strong>Perlu dicek ulang (${hints.length} uji):</strong><ul style="margin-top:6px; padding-left:18px;">${hints.map((h) => `<li>${h}</li>`).join("")}</ul>`;
+        playTone(300, 0.12, "sine", 0.05);
+      }
+      updateFinalSummary();
+    }
+
+    function triggerBadgePop(el) {
+      if (!el) return;
+      el.classList.remove("badge-pop");
+      void el.offsetWidth;
+      el.classList.add("badge-pop");
+      clearTimeout(el._popTimer);
+      el._popTimer = setTimeout(() => el.classList.remove("badge-pop"), 580);
+    }
+
+    function updateFinalSummary() {
+      const doneCount = state.completedTests.size;
+      const badge = document.getElementById("summaryBadge");
+      const detail = document.getElementById("summaryDetail");
+
+      detail.textContent = `Progres simulasi: ${doneCount}/5 uji wajib selesai • Skor LKS: ${state.lksScore}/100. Kesimpulan inti: 2 H₂O₂ → 2 H₂O + O₂ berlangsung paling cepat pada hati ayam netral 30 °C.`;
+      const prevText = badge.textContent;
+      if (doneCount === 5 && state.lksScore >= 85) {
+        badge.textContent = "Lencana: Ahli Katalase Nusantara";
+      } else if (doneCount >= 3 || state.lksScore >= 50) {
+        badge.textContent = "Lencana: Praktikan Aktif";
+      } else {
+        badge.textContent = "Lencana: Peneliti Pemula";
+      }
+      if (prevText !== badge.textContent) {
+        triggerBadgePop(badge);
+      }
+    }
+
+    /* Salin ringkasan memakai document.execCommand('copy') agar aman offline/iframe */
+    function copySummaryText() {
+      const nama = document.getElementById("siswaNama").value.trim() || "Siswa Mandiri";
+      const kelas = document.getElementById("siswaKelas").value.trim() || "-";
+      const q1 = document.getElementById("lksQ1").value.trim() || "-";
+      const q2 = document.getElementById("lksQ2").value.trim() || "-";
+      const q3 = document.getElementById("lksQ3").value.trim() || "-";
+      const q4 = document.getElementById("lksQ4").value.trim() || "-";
+      const text = [
+        "LAPORAN LAB VIRTUAL ENZIM KATALASE",
+        `Nama/Kelompok: ${nama} (${kelas})`,
+        `Uji Wajib Selesai: ${state.completedTests.size}/5`,
+        `Skor LKS: ${state.lksScore}/100`,
+        "Reaksi: 2 H2O2 --(enzim katalase)--> 2 H2O + O2 (gas)",
+        `1. Perlakuan gelembung paling banyak & alasan: ${q1}`,
+        `2. Gas yang terbentuk & penjelasan: ${q2}`,
+        `3. Faktor yang mempengaruhi kerja enzim katalase: ${q3}`,
+        `4. Kesimpulan percobaan: ${q4}`
+      ].join("\n");
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Ringkasan laporan berhasil disalin.");
+      } catch (err) {
+        showToast("Gunakan tombol Cetak Laporan untuk menyimpan hasil.");
+      }
+      ta.remove();
+    }
+
+    /* =====================================================================
+       NAVIGASI TAB, MODAL, DRAG-AND-DROP & INISIALISASI
+       ===================================================================== */
+    function switchTab(tab) {
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.getElementById("btnNavSim").classList.toggle("active", tab === "sim");
+      document.getElementById("btnNavLks").classList.toggle("active", tab === "lks");
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.add("open");
+      if (id === "modalMolecular") {
+        const tube = getActiveTube();
+        if (tube.ph === "hcl") setMolecularMode("hcl");
+        else if (tube.ph === "koh") setMolecularMode("koh");
+        else if (tube.temp === "45") setMolecularMode("heat");
+        else setMolecularMode("normal");
+        startMolecularLoop();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove("open");
+      if (id === "modalMolecular" && molAnim.rafId) {
+        cancelAnimationFrame(molAnim.rafId);
+        molAnim.rafId = null;
+      }
+    }
+
+    function setMolecularMode(mode) {
+      const cfg = MOL_MODES[mode] || MOL_MODES.normal;
+      molAnim.mode = mode;
+      molAnim.elapsed = 0;
+
+      document.querySelectorAll(".mol-mode-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-mol-mode") === mode);
+      });
+
+      document.getElementById("molCanvasLabel").textContent = cfg.label;
+      const body = document.getElementById("molEnzymeBody");
+      body.setAttribute("d", cfg.path);
+      body.setAttribute("fill", cfg.fill);
+      body.setAttribute("stroke", cfg.stroke);
+
+      const disturbLayer = document.getElementById("molDisturbLayer");
+      disturbLayer.innerHTML = "";
+      if (cfg.disturb.length > 0) {
+        disturbLayer.setAttribute("opacity", "1");
+        cfg.disturb.forEach((d) => {
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("transform", `translate(${d.x}, ${d.y})`);
+          g.innerHTML = `<circle r="13" fill="${d.color}" stroke="${d.stroke}" stroke-width="1.8"/><text y="4" text-anchor="middle" font-size="9" font-weight="800" fill="${d.stroke}">${d.txt}</text>`;
+          disturbLayer.appendChild(g);
+        });
+      } else {
+        disturbLayer.setAttribute("opacity", "0");
+      }
+
+      document.getElementById("molSciExplain").innerHTML = `
+        <strong style="color:var(--blue-900); font-size:0.9rem;">${cfg.title}</strong>
+        <ul style="padding-left:18px; display:grid; gap:4px;">
+          ${cfg.points.map((pt) => `<li>${pt}</li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function renderMolecularFrame(t) {
+      const cycle = 5.4;
+      const u = (t % cycle) / cycle;
+      const s1 = document.getElementById("molSub1");
+      const s2 = document.getElementById("molSub2");
+      const h1 = document.getElementById("molProdH2O1");
+      const h2 = document.getElementById("molProdH2O2");
+      const o2 = document.getElementById("molProdO2");
+      const enz = document.getElementById("molEnzymeGroup");
+      const phaseEl = document.getElementById("molPhaseText");
+
+      const shakeX = molAnim.mode === "heat" ? Math.sin(t * 26) * 2.2 : 0;
+      enz.setAttribute("transform", `translate(${(215 + shakeX).toFixed(1)}, 76)`);
+
+      if (molAnim.mode === "hcl" || molAnim.mode === "koh") {
+        const approach = u < 0.45 ? u / 0.45 : 1 - (u - 0.45) / 0.55;
+        const x = 64 + approach * 142;
+        s1.setAttribute("opacity", "1");
+        s2.setAttribute("opacity", "1");
+        s1.setAttribute("transform", `translate(${x.toFixed(1)}, 134)`);
+        s2.setAttribute("transform", `translate(${(x - 10).toFixed(1)}, 176)`);
+        h1.setAttribute("opacity", "0");
+        h2.setAttribute("opacity", "0");
+        o2.setAttribute("opacity", "0");
+        phaseEl.textContent = u < 0.45
+          ? "Tahap 1/2: H₂O₂ mendekati sisi aktif yang terganggu ion"
+          : "Tahap 2/2: Substrat memantul karena bentuk sisi aktif berubah";
+        return;
+      }
+
+      const slowFactor = molAnim.mode === "heat" ? 0.55 : 1;
+      if (u < 0.36) {
+        const p = u / 0.36;
+        s1.setAttribute("opacity", "1");
+        s2.setAttribute("opacity", "1");
+        s1.setAttribute("transform", `translate(${(60 + p * 222).toFixed(1)}, ${(134 + p * 12).toFixed(1)})`);
+        s2.setAttribute("transform", `translate(${(60 + p * 276).toFixed(1)}, ${(178 - p * 32).toFixed(1)})`);
+        h1.setAttribute("opacity", "0");
+        h2.setAttribute("opacity", "0");
+        o2.setAttribute("opacity", "0");
+        phaseEl.textContent = "Tahap 1/3: 2 molekul H₂O₂ menuju sisi aktif enzim katalase";
+      } else if (u < 0.6) {
+        s1.setAttribute("opacity", "1");
+        s2.setAttribute("opacity", "1");
+        s1.setAttribute("transform", "translate(282, 146)");
+        s2.setAttribute("transform", "translate(336, 146)");
+        h1.setAttribute("opacity", "0");
+        h2.setAttribute("opacity", "0");
+        o2.setAttribute("opacity", "0");
+        phaseEl.textContent = molAnim.mode === "heat"
+          ? "Tahap 2/3: Kompleks enzim–substrat terbentuk lebih lambat (45 °C)"
+          : "Tahap 2/3: Terbentuk kompleks enzim–substrat (ES), ikatan H₂O₂ melemah";
+      } else {
+        const p = (u - 0.6) / 0.4;
+        s1.setAttribute("opacity", "0");
+        s2.setAttribute("opacity", "0");
+        h1.setAttribute("opacity", String(slowFactor));
+        h2.setAttribute("opacity", String(slowFactor));
+        o2.setAttribute("opacity", String(slowFactor));
+        h1.setAttribute("transform", `translate(${(345 + p * 145).toFixed(1)}, ${(144 - p * 16).toFixed(1)})`);
+        h2.setAttribute("transform", `translate(${(350 + p * 175).toFixed(1)}, ${(152 + p * 24).toFixed(1)})`);
+        o2.setAttribute("transform", `translate(${(356 + p * 185).toFixed(1)}, ${(132 - p * 68).toFixed(1)})`);
+        phaseEl.textContent = molAnim.mode === "heat"
+          ? "Tahap 3/3: Produk 2 H₂O + O₂ terbentuk lebih sedikit akibat denaturasi awal"
+          : "Tahap 3/3: Dilepaskan 2 H₂O dan gas O₂ ↑; enzim siap dipakai ulang";
+      }
+    }
+
+    function startMolecularLoop() {
+      if (molAnim.rafId) cancelAnimationFrame(molAnim.rafId);
+      molAnim.lastTime = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - molAnim.lastTime) / 1000);
+        molAnim.lastTime = now;
+        if (molAnim.playing) molAnim.elapsed += dt;
+        renderMolecularFrame(molAnim.elapsed);
+        molAnim.rafId = requestAnimationFrame(tick);
+      }
+      molAnim.rafId = requestAnimationFrame(tick);
+    }
+
+    function initEvents() {
+      document.getElementById("btnNavSim").addEventListener("click", () => switchTab("sim"));
+      document.getElementById("btnNavLks").addEventListener("click", () => switchTab("lks"));
+      document.getElementById("btnGoLks").addEventListener("click", () => switchTab("lks"));
+
+      document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => openModal(btn.getAttribute("data-open-modal")));
+      });
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) closeModal(bg.id);
+        });
+      });
+
+      document.querySelectorAll(".mol-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setMolecularMode(btn.getAttribute("data-mol-mode"));
+        });
+      });
+
+      document.getElementById("btnMolPlayPause").addEventListener("click", (e) => {
+        molAnim.playing = !molAnim.playing;
+        e.currentTarget.textContent = molAnim.playing ? "⏸ Jeda" : "▶ Putar";
+      });
+
+      document.getElementById("btnMolReplay").addEventListener("click", () => {
+        molAnim.elapsed = 0;
+        molAnim.playing = true;
+        document.getElementById("btnMolPlayPause").textContent = "⏸ Jeda";
+      });
+
+      document.getElementById("btnSound").addEventListener("click", (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.textContent = state.soundOn ? "🔊 Suara: ON" : "🔇 Suara: OFF";
+      });
+
+      document.getElementById("btnProjector").addEventListener("click", async (e) => {
+        const active = document.body.classList.toggle("projection-mode");
+        e.currentTarget.textContent = active ? "🗗 Keluar Proyeksi" : "📽 Proyeksi";
+        try {
+          if (active && document.fullscreenEnabled && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else if (!active && document.fullscreenElement) {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          /* Tetap gunakan mode proyeksi CSS meski fullscreen dibatasi browser/iframe */
+        }
+        showToast(active ? "Mode Proyeksi 16:9 diaktifkan." : "Mode Proyeksi dinonaktifkan.");
+      });
+
+      /* Klik & Drag-and-Drop alat/bahan */
+      document.querySelectorAll(".tool-item").forEach((item) => {
+        const tool = item.getAttribute("data-tool");
+        const val = item.getAttribute("data-value");
+        item.addEventListener("click", () => applyTool(tool, val));
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            applyTool(tool, val);
+          }
+        });
+        item.addEventListener("dragstart", (e) => {
+          e.dataTransfer?.setData("text/plain", JSON.stringify({ tool, val }));
+        });
+      });
+
+      const dropStage = document.getElementById("dropStage");
+      dropStage.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropStage.classList.add("drag-over");
+      });
+      dropStage.addEventListener("dragleave", () => dropStage.classList.remove("drag-over"));
+      dropStage.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropStage.classList.remove("drag-over");
+        try {
+          const raw = e.dataTransfer?.getData("text/plain");
+          if (!raw) return;
+          const payload = JSON.parse(raw);
+          applyTool(payload.tool, payload.val);
+        } catch (err) {
+          /* Abaikan drop non-alat */
+        }
+      });
+
+      document.getElementById("btnQuickFill").addEventListener("click", () => {
+        const sc = getActiveScenario();
+        const tube = getActiveTube();
+        if (sc.id === "bebas") {
+          showToast("Pilih sampel, pH, dan suhu bebas dari panel kiri.");
+          return;
+        }
+        tube.sample = sc.sample;
+        tube.ph = sc.ph;
+        tube.temp = sc.temp;
+        playTone(500, 0.08, "sine", 0.06);
+        renderBench();
+        showToast(`Pengaturan ${sc.code} dimuat. Klik Teteskan H₂O₂!`);
+      });
+
+      document.getElementById("btnDropH2O2").addEventListener("click", triggerH2O2);
+      document.getElementById("btnTestEmber").addEventListener("click", triggerEmberTest);
+      document.getElementById("btnResetTube").addEventListener("click", resetActiveTube);
+      document.getElementById("btnResetAll").addEventListener("click", resetAllTubes);
+      document.getElementById("btnCheckLks").addEventListener("click", checkLksAnswers);
+      document.getElementById("btnToggleAnswerKey").addEventListener("click", () => {
+        const box = document.getElementById("lksAnswerKeyBox");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        playTone(isOpen ? 380 : 560, 0.08, "sine", 0.05);
+      });
+      document.getElementById("btnFillSampleAnswers").addEventListener("click", () => {
+        document.getElementById("lksQ1").value =
+          "Pada hati ayam dengan kondisi netral dan suhu 30 °C, karena jaringan hati ayam kaya enzim katalase dan bekerja optimal pada kondisi tersebut.";
+        document.getElementById("lksQ2").value =
+          "Gas oksigen (O₂) dari reaksi 2 H₂O₂ → 2 H₂O + O₂, ditandai dengan munculnya gelembung gas dan nyala bara lidi yang terang pada reaksi aktif.";
+        document.getElementById("lksQ3").value =
+          "Jenis jaringan (hati ayam lebih banyak gelembung daripada sawi), pH (HCl asam dan KOH basa menghambat kerja enzim), dan suhu (30 °C lebih optimal dibanding 45 °C).";
+        document.getElementById("lksQ4").value =
+          "Enzim katalase menguraikan H₂O₂ menjadi H₂O dan gas O₂, serta dipengaruhi oleh sumber jaringan, pH, dan suhu.";
+        playTone(620, 0.1, "triangle", 0.05);
+        showToast("Contoh jawaban soal 1–4 diisikan ke kolom LKS.");
+      });
+      document.getElementById("btnPrintLks").addEventListener("click", () => window.print());
+      document.getElementById("btnCopySummary").addEventListener("click", copySummaryText);
+    }
+
+    window.addEventListener("load", () => {
+      buildLksTable();
+      renderScenarioBar();
+      renderBench();
+      updateFinalSummary();
+      initEvents();
+    });
+  </script>
+</body>
+</html>
